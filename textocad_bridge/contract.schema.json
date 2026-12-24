@@ -1,0 +1,4264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://textocad.com/schema/cad-bridge.schema.json",
+  "title": "TextoCAD CAD host bridge contract",
+  "description": "Generated from packages/cad-bridge/src/contract.ts. Do not edit by hand.",
+  "x-protocol": "textocad-cad-bridge/0",
+  "x-contract": "0.2",
+  "x-hierarchy-page": {
+    "maxItems": 5000,
+    "maxBytes": 4194304
+  },
+  "x-manifest": "textocad-transfer/0",
+  "$defs": {
+    "BridgeAppliedOp": {
+      "type": "object",
+      "properties": {
+        "opId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "document": {
+          "$ref": "#/$defs/BridgeDocRef"
+        },
+        "appliedRevision": {
+          "$ref": "#/$defs/BridgeRevision"
+        },
+        "undoLabel": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "undone": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "opId",
+        "idempotencyKey",
+        "document",
+        "appliedRevision",
+        "undoLabel",
+        "undone"
+      ],
+      "additionalProperties": false,
+      "description": "A mutation this adapter committed, kept so a client that lost the reply can find out before retrying."
+    },
+    "BridgeBody": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "sheet",
+            "mesh",
+            "graphics",
+            "other"
+          ]
+        },
+        "volume": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "centroid": {
+          "anyOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "volume",
+        "centroid"
+      ],
+      "additionalProperties": false,
+      "description": "A body of a part. `mesh` and `graphics` bodies are facets, not exact geometry: a transfer may only carry them as reference and must report them."
+    },
+    "BridgeDiagnostic": {
+      "type": "object",
+      "properties": {
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "object": {
+          "type": "string",
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "severity",
+        "code",
+        "message"
+      ],
+      "additionalProperties": false,
+      "description": "A plain-language finding with a stable code."
+    },
+    "BridgeDocDescribeParams": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "$ref": "#/$defs/BridgeDocRef"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Describe one document, or every open document when `document` is left out."
+    },
+    "BridgeDocDescribeResult": {
+      "type": "object",
+      "properties": {
+        "documents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BridgeDocInfo"
+          }
+        }
+      },
+      "required": [
+        "documents"
+      ],
+      "additionalProperties": false,
+      "description": "Open documents, the active one flagged."
+    },
+    "BridgeDocInfo": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "$ref": "#/$defs/BridgeDocRef"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "revision": {
+          "$ref": "#/$defs/BridgeRevision"
+        },
+        "modified": {
+          "type": "boolean"
+        },
+        "readOnly": {
+          "type": "boolean"
+        },
+        "configuration": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "objects": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "document",
+        "label",
+        "active",
+        "revision",
+        "modified",
+        "readOnly",
+        "configuration",
+        "objects"
+      ],
+      "additionalProperties": false,
+      "description": "One open document."
+    },
+    "BridgeDocParams": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "$ref": "#/$defs/BridgeDocRef"
+        }
+      },
+      "required": [
+        "document"
+      ],
+      "additionalProperties": false,
+      "description": "Parameters that name one document."
+    },
+    "BridgeDocRef": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "path": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "description": "A native document, named by the host identity that survives the active document changing (FreeCAD: the document Uid; SOLIDWORKS: the model path plus its session handle). Never \"whatever is active\"."
+    },
+    "BridgeDrawingCheckParams": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "$ref": "#/$defs/BridgeDocRef"
+        },
+        "rebuild": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "document"
+      ],
+      "additionalProperties": false,
+      "description": "Compare a drawing with the model it shows. With `rebuild`, the host updates the drawing first (the user's Rebuild); without it, out-of-date views and values are reported as they stand."
+    },
+    "BridgeDrawingCheckResult": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/BridgeRevision"
+        },
+        "associative": {
+          "type": "boolean"
+        },
+        "items": {
+          "maxItems": 5000,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "view",
+                  "dimension",
+                  "holeTable",
+                  "bom",
+                  "note",
+                  "annotation"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "stale",
+                  "dangling",
+                  "mismatch",
+                  "unsupported"
+                ]
+              },
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "model": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 1024
+              }
+            },
+            "required": [
+              "kind",
+              "name",
+              "status",
+              "value",
+              "model",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "revision",
+        "associative",
+        "items"
+      ],
+      "additionalProperties": false,
+      "description": "Every view, dimension, table and annotation of the drawing, checked against the model."
+    },
+    "BridgeDrawingPlan": {
+      "type": "object",
+      "properties": {
+        "drawingName": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.-]{0,63}$"
+        },
+        "views": {
+          "minItems": 1,
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "front",
+              "top",
+              "right",
+              "isometric"
+            ]
+          }
+        },
+        "dimensions": {
+          "type": "string",
+          "enum": [
+            "model",
+            "none"
+          ]
+        },
+        "holes": {
+          "type": "string",
+          "enum": [
+            "table",
+            "callouts",
+            "none"
+          ]
+        },
+        "properties": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9 _-]{0,31}$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 256
+          }
+        },
+        "bom": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "drawingName",
+        "views",
+        "dimensions",
+        "holes",
+        "properties",
+        "bom"
+      ],
+      "additionalProperties": false,
+      "description": "A native drawing of the request's document (a part or an assembly), saved beside it as a new file: standard views, the model's own dimensions, the holes as a table or callouts, title block properties, and a BOM for an assembly. What the host cannot make natively, or not associatively, is named in the reply."
+    },
+    "BridgeErrorCode": {
+      "type": "string",
+      "enum": [
+        "BAD_REQUEST",
+        "UNSUPPORTED",
+        "UNAUTHORIZED",
+        "PAIRING_FAILED",
+        "PAIRING_LOCKED",
+        "SESSION_EXPIRED",
+        "PEER_REJECTED",
+        "DOCUMENT_NOT_FOUND",
+        "WRONG_SESSION",
+        "STALE_REVISION",
+        "TARGET_NOT_FOUND",
+        "EXPRESSION_DRIVEN",
+        "READ_ONLY",
+        "VALIDATION_FAILED",
+        "UNDO_NOT_TOP",
+        "IDEMPOTENCY_CONFLICT",
+        "HOST_BUSY",
+        "INTERNAL"
+      ],
+      "description": "Stable error codes."
+    },
+    "BridgeFaceSelector": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string",
+              "const": "cylinder"
+            },
+            "diameter": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "axis": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "surface",
+            "diameter"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string",
+              "const": "plane"
+            },
+            "normal": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "offset": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "surface",
+            "normal",
+            "offset"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "A face of an inserted part found by its exact geometry in the part's own frame (mm): a cylinder by diameter (and optionally its axis direction), a plane by outward normal and signed offset along it. It must match exactly one face, or the insert is refused before anything changes."
+    },
+    "BridgeHelloParams": {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "client": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "version": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "name",
+            "version"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "protocol",
+        "client"
+      ],
+      "additionalProperties": false,
+      "description": "First message of a connection."
+    },
+    "BridgeHelloResult": {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "host": {
+          "$ref": "#/$defs/BridgeHostKind"
+        },
+        "hostVersion": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "os": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "adapterVersion": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BridgeMethod"
+          }
+        },
+        "pid": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "serverNonce": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "protocol",
+        "host",
+        "hostVersion",
+        "os",
+        "adapterVersion",
+        "capabilities",
+        "pid",
+        "serverNonce"
+      ],
+      "additionalProperties": false,
+      "description": "What the host adapter is and which operations it really implements. Only implemented methods are listed."
+    },
+    "BridgeHierarchyPage": {
+      "type": "object",
+      "properties": {
+        "next": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "totals": {
+          "type": "object",
+          "properties": {
+            "features": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "bodies": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "occurrences": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "mates": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "features",
+            "bodies",
+            "occurrences",
+            "mates"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "next",
+        "totals"
+      ],
+      "additionalProperties": false,
+      "description": "Where a paged read stands: the next cursor (null on the last page) and how many items each list has in all. Every page carries the revision it was cut from; a cursor of another revision is refused with STALE_REVISION."
+    },
+    "BridgeHierarchyReadParams": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "$ref": "#/$defs/BridgeDocRef"
+        },
+        "page": {
+          "type": "object",
+          "properties": {
+            "cursor": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "document"
+      ],
+      "additionalProperties": false,
+      "description": "One document, whole (v0.1) or one page of it (v0.2). A page request with no cursor starts a read; each reply gives the cursor of the next page. The items of `features`, `bodies`, `occurrences` and `mates`, in that order, are counted as one sequence and cut into pages of at most `limit` items (fewer when a page nears HIERARCHY_PAGE_BYTES of JSON). Everything else comes on the first page."
+    },
+    "BridgeHierarchyReadResult": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/BridgeRevision"
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BridgeHostFeature"
+          }
+        },
+        "documentType": {
+          "type": "string",
+          "enum": [
+            "part",
+            "assembly",
+            "drawing",
+            "other"
+          ]
+        },
+        "configurations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "active": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name",
+              "active"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "properties": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "bodies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BridgeBody"
+          }
+        },
+        "occurrences": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BridgeOccurrence"
+          }
+        },
+        "mates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BridgeMate"
+          }
+        },
+        "tables": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 4096
+                  }
+                }
+              }
+            },
+            "required": [
+              "name",
+              "rows"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "page": {
+          "$ref": "#/$defs/BridgeHierarchyPage"
+        }
+      },
+      "required": [
+        "revision",
+        "features"
+      ],
+      "additionalProperties": false,
+      "description": "The feature tree in dependency order and, as the document has them, its bodies, configurations, custom properties, assembly occurrences and mates, and drawing tables (a BOM as rows of cell text)."
+    },
+    "BridgeHostFeature": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "sketch"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "label": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "placement": {
+              "minItems": 16,
+              "maxItems": 16,
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "geometry": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/BridgeSketchGeometry"
+              }
+            },
+            "constraints": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/BridgeSketchConstraint"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "label",
+            "placement",
+            "geometry",
+            "constraints"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "extrude"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "label": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "operation": {
+              "type": "string",
+              "enum": [
+                "add",
+                "cut"
+              ]
+            },
+            "profile": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "length": {
+              "type": "number"
+            },
+            "lengthParam": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 512
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "midplane": {
+              "type": "boolean"
+            },
+            "reversed": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "label",
+            "operation",
+            "profile",
+            "length",
+            "lengthParam",
+            "midplane",
+            "reversed"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "other"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "label": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "type": {
+              "type": "string",
+              "maxLength": 256
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "label",
+            "type"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "One entry of the host feature tree in a neutral form. `other` is any feature the adapter cannot describe; a transfer reports it as a loss instead of guessing."
+    },
+    "BridgeHostKind": {
+      "type": "string",
+      "enum": [
+        "freecad",
+        "solidworks",
+        "fusion",
+        "onshape",
+        "inventor",
+        "rhino",
+        "textocad",
+        "mock"
+      ],
+      "description": "Which CAD system an adapter speaks for. `mock` is the TypeScript API mock used by tests; it is never live evidence."
+    },
+    "BridgeHostRecord": {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "host": {
+          "$ref": "#/$defs/BridgeHostKind"
+        },
+        "hostVersion": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "pid": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "endpoint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "startedAt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "protocol",
+        "host",
+        "hostVersion",
+        "pid",
+        "endpoint",
+        "startedAt"
+      ],
+      "additionalProperties": false,
+      "description": "What an adapter writes to the per-user discovery folder while it listens (Windows %LOCALAPPDATA%\\TextoCAD\\bridge\\hosts\\<host>-<pid>.json). It holds no secret: pairing still needs the code the host shows the user."
+    },
+    "BridgeInsertComponent": {
+      "type": "object",
+      "properties": {
+        "asset": {
+          "type": "object",
+          "properties": {
+            "fileName": {
+              "type": "string",
+              "maxLength": 256,
+              "pattern": "\\.(step|stp)$"
+            },
+            "bytes": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "fileName",
+            "bytes",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        "partName": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.-]{0,63}$"
+        },
+        "at": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "items": false,
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "mates": {
+          "minItems": 1,
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "concentric",
+                  "coincident"
+                ]
+              },
+              "face": {
+                "$ref": "#/$defs/BridgeFaceSelector"
+              },
+              "target": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "alignment": {
+                "type": "string",
+                "enum": [
+                  "aligned",
+                  "antiAligned",
+                  "closest"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "face",
+              "target",
+              "alignment"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "asset",
+        "partName",
+        "at",
+        "mates"
+      ],
+      "additionalProperties": false,
+      "description": "Insert a part made elsewhere into an assembly: the STEP file travels as the request frame's binary attachment (checked against `asset`), is saved as a new native part beside the assembly (never over an existing file), added as one component and held by native mates to references from interfaces.query. One undo step; if any mate fails or the new component interferes, everything is rolled back and the new file removed."
+    },
+    "BridgeInterfacesQueryParams": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "$ref": "#/$defs/BridgeDocRef"
+        },
+        "face": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "check": {
+          "maxItems": 1000,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      },
+      "required": [
+        "document"
+      ],
+      "additionalProperties": false,
+      "description": "The mounting interface of a planar face: the face given by persistent reference, else the face selected in the host. `check` re-resolves earlier references (occurrences or faces) and reports the ones that went stale."
+    },
+    "BridgeInterfacesQueryResult": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/BridgeRevision"
+        },
+        "seating": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "occurrence": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 512
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "ref": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "origin": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "normal": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              },
+              "required": [
+                "occurrence",
+                "ref",
+                "origin",
+                "normal"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "axes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "occurrence": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 512
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "ref": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "point": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "items": false,
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "direction": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "items": false,
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "diameter": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "occurrence",
+              "ref",
+              "point",
+              "direction",
+              "diameter"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "stale": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ref": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "suppressed",
+                  "deleted",
+                  "invalid"
+                ]
+              }
+            },
+            "required": [
+              "ref",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "revision",
+        "seating",
+        "axes",
+        "stale"
+      ],
+      "additionalProperties": false,
+      "description": "Seating plane and the hole axes that open into it, in top-assembly mm. Every face carries its persistent reference so a later change can be checked against it."
+    },
+    "BridgeMate": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "type": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "occurrences": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 512
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "error",
+            "suppressed"
+          ]
+        },
+        "alignment": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "aligned",
+                "antiAligned",
+                "closest"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "entities": {
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BridgeMateEntity"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "type",
+        "occurrences",
+        "status"
+      ],
+      "additionalProperties": false,
+      "description": "A native assembly relation, read only."
+    },
+    "BridgeMateEntity": {
+      "type": "object",
+      "properties": {
+        "occurrence": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "plane",
+            "cylinder",
+            "line",
+            "point",
+            "cone",
+            "sphere",
+            "other"
+          ]
+        },
+        "point": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "items": false,
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "radius": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "occurrence",
+        "kind",
+        "point",
+        "direction",
+        "radius"
+      ],
+      "additionalProperties": false,
+      "description": "One side of a native mate: the occurrence and the exact geometry it references, assembly frame, mm."
+    },
+    "BridgeMethod": {
+      "type": "string",
+      "enum": [
+        "hello",
+        "pair",
+        "session.list",
+        "doc.describe",
+        "selection.describe",
+        "params.query",
+        "interfaces.query",
+        "hierarchy.read",
+        "revision.get",
+        "change.stage",
+        "change.preview",
+        "change.apply",
+        "validate",
+        "undo",
+        "snapshot.export",
+        "drawing.check",
+        "transfer.import",
+        "job.status",
+        "job.cancel"
+      ],
+      "description": "A bridge method name."
+    },
+    "BridgeMutationEnvelope": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "opId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "session": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "document": {
+          "$ref": "#/$defs/BridgeDocRef"
+        },
+        "configuration": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "baseRevision": {
+          "$ref": "#/$defs/BridgeRevision"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "setValues",
+            "insertComponent",
+            "createPart",
+            "createDrawing"
+          ]
+        },
+        "targets": {
+          "maxItems": 64,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BridgeTarget"
+          }
+        },
+        "values": {
+          "maxItems": 64,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BridgeValue"
+          }
+        },
+        "insert": {
+          "$ref": "#/$defs/BridgeInsertComponent"
+        },
+        "part": {
+          "$ref": "#/$defs/BridgePartPlan"
+        },
+        "drawing": {
+          "$ref": "#/$defs/BridgeDrawingPlan"
+        },
+        "approval": {
+          "type": "object",
+          "properties": {
+            "scope": {
+              "type": "string",
+              "enum": [
+                "once",
+                "job"
+              ]
+            },
+            "by": {
+              "type": "string",
+              "enum": [
+                "user",
+                "policy"
+              ]
+            },
+            "at": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "scope",
+            "by",
+            "at"
+          ],
+          "additionalProperties": false
+        },
+        "origin": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "jobId",
+        "opId",
+        "idempotencyKey",
+        "session",
+        "document",
+        "configuration",
+        "baseRevision",
+        "action",
+        "targets",
+        "values",
+        "approval"
+      ],
+      "additionalProperties": false,
+      "description": "Every mutation binds its job, operation, session, document, configuration and the revision it was planned against. The adapter refuses it if the document is gone or its revision moved; it never falls back to the active document. A repeated idempotency key returns the first reply without applying twice."
+    },
+    "BridgeMutationReply": {
+      "type": "object",
+      "properties": {
+        "opId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "appliedRevision": {
+          "$ref": "#/$defs/BridgeRevision"
+        },
+        "undoLabel": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BridgeDiagnostic"
+          }
+        },
+        "replayed": {
+          "type": "boolean"
+        },
+        "created": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "occurrence",
+                  "document",
+                  "mate",
+                  "page"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 512
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "built": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "ms": {
+                "type": "number",
+                "minimum": 0
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "native",
+                  "fallback"
+                ]
+              }
+            },
+            "required": [
+              "source",
+              "name",
+              "ms",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "mapped": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "parameter": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "target": {
+                "$ref": "#/$defs/BridgeTarget"
+              },
+              "scale": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "parameter",
+              "target",
+              "scale"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "drawn": {
+          "type": "object",
+          "properties": {
+            "views": {
+              "maxItems": 16,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 256
+              }
+            },
+            "scale": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "dimensions": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "holes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "properties": {
+              "maxItems": 32,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 64
+              }
+            },
+            "bomRows": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "associative": {
+              "type": "boolean"
+            },
+            "notAssociative": {
+              "maxItems": 32,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 512
+              }
+            },
+            "ms": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "views",
+            "scale",
+            "dimensions",
+            "holes",
+            "properties",
+            "bomRows",
+            "associative",
+            "notAssociative",
+            "ms"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "opId",
+        "appliedRevision",
+        "undoLabel",
+        "diagnostics",
+        "replayed"
+      ],
+      "additionalProperties": false,
+      "description": "The revision the change produced and what the host found when it rebuilt."
+    },
+    "BridgeOccurrence": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 512
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "definition": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "maxLength": 4096
+            },
+            "configuration": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 512
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "path",
+            "configuration"
+          ],
+          "additionalProperties": false
+        },
+        "transform": {
+          "minItems": 16,
+          "maxItems": 16,
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "suppressed": {
+          "type": "boolean"
+        },
+        "lightweight": {
+          "type": "boolean"
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "fixed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "parent",
+        "definition",
+        "transform",
+        "suppressed",
+        "lightweight",
+        "hidden",
+        "fixed"
+      ],
+      "additionalProperties": false,
+      "description": "One component instance of an assembly, at any depth. `id` is the host persistent reference (stable across sessions and rebuilds while the instance exists); `transform` places the definition in the top assembly."
+    },
+    "BridgeOpenFile": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "unsaved": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path",
+        "unsaved"
+      ],
+      "additionalProperties": false,
+      "description": "A saved document the host has loaded: its file, and whether the host's copy differs from it."
+    },
+    "BridgePairParams": {
+      "type": "object",
+      "properties": {
+        "clientNonce": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        },
+        "proof": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "clientNonce",
+        "proof"
+      ],
+      "additionalProperties": false,
+      "description": "Explicit pairing: the user read the code from the host panel. The code itself never crosses the pipe; the client proves it knows it with HMAC-SHA256(code, \"textocad-bridge/pair/client\\n\" + serverNonce + \"\\n\" + clientNonce), hex."
+    },
+    "BridgePairResult": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 128
+        },
+        "expiresAt": {
+          "type": "string"
+        },
+        "serverProof": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "token",
+        "expiresAt",
+        "serverProof"
+      ],
+      "additionalProperties": false,
+      "description": "The session token and the host proof HMAC-SHA256(code, \"textocad-bridge/pair/server\\n\" + clientNonce + \"\\n\" + serverNonce), which the client checks so a pipe squatter that does not know the code is refused."
+    },
+    "BridgeParam": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "target": {
+          "$ref": "#/$defs/BridgeTarget"
+        },
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "$ref": "#/$defs/BridgeUnit"
+        },
+        "expression": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "driven": {
+          "type": "boolean"
+        },
+        "editable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "target",
+        "value",
+        "unit",
+        "expression",
+        "driven",
+        "editable"
+      ],
+      "additionalProperties": false,
+      "description": "An editable or driven value of a document: a named sketch dimension, a spreadsheet alias, a feature property."
+    },
+    "BridgeParamsQueryResult": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/BridgeRevision"
+        },
+        "params": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BridgeParam"
+          }
+        }
+      },
+      "required": [
+        "revision",
+        "params"
+      ],
+      "additionalProperties": false,
+      "description": "Every named dimension and parameter of the document."
+    },
+    "BridgePartPlan": {
+      "type": "object",
+      "properties": {
+        "partName": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.-]{0,63}$"
+        },
+        "parameters": {
+          "maxItems": 256,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
+              },
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "$ref": "#/$defs/BridgeUnit"
+              },
+              "expression": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "pattern": "^[A-Za-z0-9_ .+\\-*/()^,]*$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "value",
+              "unit",
+              "expression"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "features": {
+          "maxItems": 256,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BridgePlanFeature"
+          }
+        },
+        "expect": {
+          "type": "object",
+          "properties": {
+            "volume": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "centroid": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "tolerance": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "volume",
+            "centroid",
+            "tolerance"
+          ],
+          "additionalProperties": false
+        },
+        "losses": {
+          "maxItems": 256,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "item": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "reason": {
+                "type": "string",
+                "maxLength": 1024
+              }
+            },
+            "required": [
+              "item",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "fallback": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "fileName": {
+                  "type": "string",
+                  "maxLength": 256,
+                  "pattern": "\\.(step|stp)$"
+                },
+                "bytes": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "fileName",
+                "bytes",
+                "sha256"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "partName",
+        "parameters",
+        "features",
+        "expect",
+        "losses",
+        "fallback"
+      ],
+      "additionalProperties": false,
+      "description": "A part for the host to build as its own native, editable features (createPart): named parameters (SOLIDWORKS global variables), then the features in order, every dimension driven by its expression. `expect` is what TextoCAD measured; the host refuses (or uses the fallback) when its solid differs. With `losses` or when the native build fails the checks, the STEP attachment (`fallback`) is imported instead and the reply says so."
+    },
+    "BridgePlanFeature": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "sketch"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+            },
+            "label": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "plane": {
+              "type": "string",
+              "enum": [
+                "XY",
+                "XZ",
+                "YZ"
+              ]
+            },
+            "offset": {
+              "type": "number"
+            },
+            "offsetExpression": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 1000,
+                  "pattern": "^[A-Za-z0-9_ .+\\-*/()^,]*$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "offsetParameter": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "points": {
+              "maxItems": 2000,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+                  },
+                  "at": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                },
+                "required": [
+                  "id",
+                  "at"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "curves": {
+              "maxItems": 2000,
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "line"
+                      },
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+                      },
+                      "start": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+                      },
+                      "end": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+                      },
+                      "construction": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "id",
+                      "start",
+                      "end",
+                      "construction"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "circle"
+                      },
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+                      },
+                      "center": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+                      },
+                      "radius": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "construction": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "id",
+                      "center",
+                      "radius",
+                      "construction"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "arc"
+                      },
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+                      },
+                      "center": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+                      },
+                      "start": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+                      },
+                      "end": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+                      },
+                      "radius": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "construction": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "id",
+                      "center",
+                      "start",
+                      "end",
+                      "radius",
+                      "construction"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "relations": {
+              "maxItems": 4000,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "coincident",
+                      "horizontal",
+                      "vertical",
+                      "parallel",
+                      "perpendicular",
+                      "equal",
+                      "concentric",
+                      "fix",
+                      "midpoint",
+                      "tangent"
+                    ]
+                  },
+                  "refs": {
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "origin",
+                            "axisX",
+                            "axisY"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "refs"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "dimensions": {
+              "maxItems": 2000,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "distance",
+                      "horizontalDistance",
+                      "verticalDistance",
+                      "diameter",
+                      "radius",
+                      "angle"
+                    ]
+                  },
+                  "refs": {
+                    "minItems": 1,
+                    "maxItems": 2,
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "origin",
+                            "axisX",
+                            "axisY"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "value": {
+                    "type": "number"
+                  },
+                  "expression": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 1000,
+                        "pattern": "^[A-Za-z0-9_ .+\\-*/()^,]*$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "parameter": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "refs",
+                  "value",
+                  "expression",
+                  "parameter"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "label",
+            "plane",
+            "offset",
+            "offsetExpression",
+            "offsetParameter",
+            "points",
+            "curves",
+            "relations",
+            "dimensions"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "extrude"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+            },
+            "label": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "sketch": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+            },
+            "operation": {
+              "type": "string",
+              "enum": [
+                "add",
+                "cut"
+              ]
+            },
+            "merge": {
+              "type": "boolean"
+            },
+            "direction": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "extent": {
+              "type": "string",
+              "enum": [
+                "blind",
+                "symmetric",
+                "throughAll"
+              ]
+            },
+            "depth": {
+              "type": "number",
+              "minimum": 0
+            },
+            "depthExpression": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 1000,
+                  "pattern": "^[A-Za-z0-9_ .+\\-*/()^,]*$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "depthParameter": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "label",
+            "sketch",
+            "operation",
+            "merge",
+            "direction",
+            "extent",
+            "depth",
+            "depthExpression",
+            "depthParameter"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "revolve"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+            },
+            "label": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "sketch": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+            },
+            "axis": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+            },
+            "operation": {
+              "type": "string",
+              "enum": [
+                "add",
+                "cut"
+              ]
+            },
+            "merge": {
+              "type": "boolean"
+            },
+            "angle": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "angleExpression": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 1000,
+                  "pattern": "^[A-Za-z0-9_ .+\\-*/()^,]*$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "angleParameter": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "label",
+            "sketch",
+            "axis",
+            "operation",
+            "merge",
+            "angle",
+            "angleExpression",
+            "angleParameter"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "linearPattern"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+            },
+            "label": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "features": {
+              "minItems": 1,
+              "maxItems": 64,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+              }
+            },
+            "direction": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 10000
+            },
+            "countExpression": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 1000,
+                  "pattern": "^[A-Za-z0-9_ .+\\-*/()^,]*$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "spacing": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "spacingExpression": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 1000,
+                  "pattern": "^[A-Za-z0-9_ .+\\-*/()^,]*$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "countParameter": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "spacingParameter": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "label",
+            "features",
+            "direction",
+            "count",
+            "countExpression",
+            "spacing",
+            "spacingExpression",
+            "countParameter",
+            "spacingParameter"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "fillet",
+                "chamfer"
+              ]
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+            },
+            "label": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "edges": {
+              "minItems": 1,
+              "maxItems": 500,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "point": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                },
+                "required": [
+                  "point"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "size": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "sizeExpression": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 1000,
+                  "pattern": "^[A-Za-z0-9_ .+\\-*/()^,]*$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sizeParameter": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "label",
+            "edges",
+            "size",
+            "sizeExpression",
+            "sizeParameter"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "One feature of a part plan, in order. Sketch coordinates are TextoCAD sketch coordinates on an origin plane (XY: x along X, y along Y; XZ: x along X, y along Z; YZ: x along Y, y along Z), mm; directions are model vectors. Every dimension carries its value and, when a TextoCAD expression drives it, that expression."
+    },
+    "BridgeReply": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "v": {
+              "type": "number",
+              "const": 0
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "ok": {
+              "type": "boolean",
+              "const": true
+            },
+            "result": {}
+          },
+          "required": [
+            "v",
+            "id",
+            "ok",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "v": {
+              "type": "number",
+              "const": 0
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "ok": {
+              "type": "boolean",
+              "const": false
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "$ref": "#/$defs/BridgeErrorCode"
+                },
+                "message": {
+                  "type": "string",
+                  "maxLength": 4096
+                }
+              },
+              "required": [
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "v",
+            "id",
+            "ok",
+            "error"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "The reply to the request with the same id."
+    },
+    "BridgeRequest": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "type": "number",
+          "const": 0
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "method": {
+          "$ref": "#/$defs/BridgeMethod"
+        },
+        "token": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "params": {}
+      },
+      "required": [
+        "v",
+        "id",
+        "method",
+        "params"
+      ],
+      "additionalProperties": false,
+      "description": "A request. `token` is required for every method but hello and pair."
+    },
+    "BridgeRevision": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "An opaque revision token of one document. Any change to the document (by the bridge, the user, a macro or an undo) gives a new token; equal tokens mean nothing changed."
+    },
+    "BridgeRevisionGetParams": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "$ref": "#/$defs/BridgeDocRef"
+        },
+        "idempotencyKeys": {
+          "maxItems": 64,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      },
+      "required": [
+        "document"
+      ],
+      "additionalProperties": false,
+      "description": "Current revision of a document, plus the outcome of earlier operations by idempotency key."
+    },
+    "BridgeRevisionGetResult": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/BridgeRevision"
+        },
+        "applied": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BridgeAppliedOp"
+          }
+        }
+      },
+      "required": [
+        "revision",
+        "applied"
+      ],
+      "additionalProperties": false,
+      "description": "The revision and the operations that were applied (unknown keys are absent)."
+    },
+    "BridgeSelectionDescribeResult": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BridgeDocRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "subElements": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 256
+                }
+              }
+            },
+            "required": [
+              "object",
+              "label",
+              "type",
+              "subElements"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "document",
+        "items"
+      ],
+      "additionalProperties": false,
+      "description": "What the user has selected in the host UI. Empty when the host runs without a UI."
+    },
+    "BridgeSessionListParams": {
+      "type": "object",
+      "properties": {
+        "open": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Optionally with the files the host has loaded (`open`, 0.2)."
+    },
+    "BridgeSessionListResult": {
+      "type": "object",
+      "properties": {
+        "sessions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "session": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "host": {
+                "$ref": "#/$defs/BridgeHostKind"
+              },
+              "hostVersion": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "pid": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "documents": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "open": {
+                "maxItems": 5000,
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/BridgeOpenFile"
+                }
+              }
+            },
+            "required": [
+              "session",
+              "host",
+              "hostVersion",
+              "pid",
+              "documents"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "sessions"
+      ],
+      "additionalProperties": false,
+      "description": "The host application session this adapter runs in."
+    },
+    "BridgeSketchConstraint": {
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "refs": {
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "geometry": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "pos": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              }
+            },
+            "required": [
+              "geometry",
+              "pos"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BridgeUnit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "driving": {
+          "type": "boolean"
+        },
+        "param": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 512
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "index",
+        "name",
+        "kind",
+        "refs",
+        "value",
+        "unit",
+        "driving"
+      ],
+      "additionalProperties": false,
+      "description": "A sketch constraint as the host stores it, kind normalised to TextoCAD names when there is a match."
+    },
+    "BridgeSketchGeometry": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "line"
+            },
+            "index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "start": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "end": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "construction": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "index",
+            "start",
+            "end",
+            "construction"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "circle"
+            },
+            "index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "center": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "radius": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "construction": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "index",
+            "center",
+            "radius",
+            "construction"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "arc"
+            },
+            "index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "center": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "radius": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "startAngle": {
+              "type": "number"
+            },
+            "endAngle": {
+              "type": "number"
+            },
+            "construction": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "index",
+            "center",
+            "radius",
+            "startAngle",
+            "endAngle",
+            "construction"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "other"
+            },
+            "index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "type": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "construction": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "index",
+            "type",
+            "construction"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "A sketch curve in sketch coordinates (mm, rad). Index is the host geometry index, stable within one revision."
+    },
+    "BridgeSnapshotExportParams": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "$ref": "#/$defs/BridgeDocRef"
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "step",
+            "native",
+            "pdf",
+            "dxf"
+          ]
+        },
+        "release": {
+          "type": "boolean"
+        },
+        "sources": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "document",
+        "format"
+      ],
+      "additionalProperties": false,
+      "description": "Export a copy of the document. `native` is the host file (a saved copy; the open document keeps its path); `pdf` and `dxf` are a drawing, rebuilt first."
+    },
+    "BridgeSnapshotExportResult": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/BridgeRevision"
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "step",
+            "native",
+            "pdf",
+            "dxf"
+          ]
+        },
+        "fileName": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "mediaType": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "released": {
+          "type": "boolean"
+        },
+        "sources": {
+          "maxItems": 1000,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      },
+      "required": [
+        "revision",
+        "format",
+        "fileName",
+        "mediaType",
+        "bytes",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "description": "Describes the binary attachment of the reply frame."
+    },
+    "BridgeTarget": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "sketchConstraint"
+            },
+            "object": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "constraint": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "required": [
+            "kind",
+            "object",
+            "constraint"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "spreadsheetAlias"
+            },
+            "object": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "alias": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "required": [
+            "kind",
+            "object",
+            "alias"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "property"
+            },
+            "object": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "property": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "required": [
+            "kind",
+            "object",
+            "property"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "dimension"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "userParameter"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "A semantic target of a mutation, resolved by the adapter in the named document after every rebuild."
+    },
+    "BridgeTransferManifest": {
+      "type": "object",
+      "properties": {
+        "manifest": {
+          "type": "string",
+          "const": "textocad-transfer/0"
+        },
+        "createdAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "semanticDelta",
+            "replay",
+            "neutralBrep"
+          ]
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "system": {
+              "$ref": "#/$defs/BridgeHostKind"
+            },
+            "hostVersion": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "document": {
+              "$ref": "#/$defs/BridgeDocRef"
+            },
+            "revision": {
+              "type": "string",
+              "maxLength": 256
+            }
+          },
+          "required": [
+            "system",
+            "hostVersion",
+            "document",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "target": {
+          "type": "object",
+          "properties": {
+            "system": {
+              "$ref": "#/$defs/BridgeHostKind"
+            },
+            "hostVersion": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "document": {
+              "$ref": "#/$defs/BridgeDocRef"
+            },
+            "revision": {
+              "type": "string",
+              "maxLength": 256
+            }
+          },
+          "required": [
+            "system",
+            "hostVersion",
+            "document",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "units": {
+          "type": "object",
+          "properties": {
+            "length": {
+              "type": "string",
+              "const": "mm"
+            },
+            "angle": {
+              "type": "string",
+              "const": "rad"
+            }
+          },
+          "required": [
+            "length",
+            "angle"
+          ],
+          "additionalProperties": false
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "type": "string",
+                "enum": [
+                  "assembly",
+                  "part",
+                  "drawing",
+                  "other"
+                ]
+              },
+              "document": {
+                "$ref": "#/$defs/BridgeDocRef"
+              },
+              "revision": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "sha256": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "role",
+              "document",
+              "revision",
+              "sha256"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 512
+                  },
+                  "target": {
+                    "$ref": "#/$defs/BridgeTarget"
+                  },
+                  "document": {
+                    "$ref": "#/$defs/BridgeDocRef"
+                  }
+                },
+                "required": [
+                  "name",
+                  "target"
+                ],
+                "additionalProperties": false
+              },
+              "target": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 512
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              },
+              "unit": {
+                "$ref": "#/$defs/BridgeUnit"
+              },
+              "baseValue": {
+                "type": "number"
+              },
+              "expression": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "source",
+              "target",
+              "unit",
+              "baseValue",
+              "expression"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "target": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "mapped",
+                  "reference",
+                  "lost"
+                ]
+              }
+            },
+            "required": [
+              "source",
+              "target",
+              "kind",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "occurrences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "target": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "definition": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "transform": {
+                "minItems": 16,
+                "maxItems": 16,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "source",
+              "target",
+              "definition",
+              "transform"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "materials": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "material": {
+                "type": "string",
+                "maxLength": 256
+              }
+            },
+            "required": [
+              "object",
+              "material"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "properties": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "type": "string",
+                "enum": [
+                  "sourceNative",
+                  "neutralBrep",
+                  "preview",
+                  "target"
+                ]
+              },
+              "fileName": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "mediaType": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "role",
+              "fileName",
+              "mediaType",
+              "bytes",
+              "sha256"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "geometry": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "volume": {
+                "type": "number"
+              },
+              "area": {
+                "type": "number"
+              },
+              "side": {
+                "type": "string",
+                "enum": [
+                  "source",
+                  "target"
+                ]
+              }
+            },
+            "required": [
+              "object",
+              "volume",
+              "area",
+              "side"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "rights": {
+          "type": "object",
+          "properties": {
+            "owner": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "licence": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "redistribution": {
+              "type": "string",
+              "enum": [
+                "allowed",
+                "private",
+                "unknown"
+              ]
+            }
+          },
+          "required": [
+            "owner",
+            "licence",
+            "redistribution"
+          ],
+          "additionalProperties": false
+        },
+        "losses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "item": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "reason": {
+                "type": "string",
+                "maxLength": 1024
+              }
+            },
+            "required": [
+              "item",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "manifest",
+        "createdAt",
+        "mode",
+        "source",
+        "target",
+        "units",
+        "parameters",
+        "features",
+        "occurrences",
+        "materials",
+        "properties",
+        "assets",
+        "geometry",
+        "rights",
+        "losses"
+      ],
+      "additionalProperties": false,
+      "description": "Versioned record kept beside the binary assets of one transfer: who and what at both ends, how parameters and features correspond, the geometry checks and what was lost. Assets are separate files named by hash."
+    },
+    "BridgeUndoParams": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "$ref": "#/$defs/BridgeDocRef"
+        },
+        "opId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "document",
+        "opId"
+      ],
+      "additionalProperties": false,
+      "description": "Undo one operation this bridge applied. Refused unless it is the newest entry on the host undo stack, so the user never loses their own later work."
+    },
+    "BridgeUndoResult": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/BridgeRevision"
+        },
+        "undone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "undone"
+      ],
+      "additionalProperties": false,
+      "description": "The revision after undo."
+    },
+    "BridgeUnit": {
+      "type": "string",
+      "enum": [
+        "1",
+        "mm",
+        "rad"
+      ],
+      "description": "A value unit on the wire: millimetres, radians, or a plain number (counts, ratios)."
+    },
+    "BridgeValidateParams": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "$ref": "#/$defs/BridgeDocRef"
+        },
+        "recompute": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "document"
+      ],
+      "additionalProperties": false,
+      "description": "Recompute (optional) and check every object and solid of a document."
+    },
+    "BridgeValidateResult": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/BridgeRevision"
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BridgeDiagnostic"
+          }
+        },
+        "solids": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "volume": {
+                "type": "number"
+              },
+              "area": {
+                "type": "number"
+              },
+              "valid": {
+                "type": "boolean"
+              },
+              "centroid": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "items": false,
+                "minItems": 3,
+                "maxItems": 3
+              }
+            },
+            "required": [
+              "object",
+              "label",
+              "volume",
+              "area",
+              "valid"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "interferences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "a": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "b": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "volume": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "a",
+              "b",
+              "volume"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "revision",
+        "valid",
+        "diagnostics",
+        "solids"
+      ],
+      "additionalProperties": false,
+      "description": "Whether the document rebuilds cleanly, with the solids it makes."
+    },
+    "BridgeValue": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "$ref": "#/$defs/BridgeUnit"
+        }
+      },
+      "required": [
+        "name",
+        "value",
+        "unit"
+      ],
+      "additionalProperties": false,
+      "description": "A new value for the parameter of the same position in `targets`."
+    }
+  }
+}

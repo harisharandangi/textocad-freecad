@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
+  <name>TextoCAD Bridge</name>
+  <description>Connects FreeCAD on Windows to the TextoCAD desktop app over a private pipe on this computer: read parameters and features, apply changes reviewed in TextoCAD as FreeCAD transactions, write parts and drawings, export STEP. Needs TextoCAD.</description>
+  <version>0.2.0</version>
+  <date>2026-12-24</date>
+  <maintainer email="opensource@textocad.com">GadiDokan Private Limited</maintainer>
+  <license file="LICENSE">LGPL-2.1-or-later</license>
+  <url type="repository" branch="main">https://github.com/harisharandangi/textocad-freecad</url>
+  <url type="readme">https://raw.githubusercontent.com/harisharandangi/textocad-freecad/main/README.md</url>
+  <url type="bugtracker">https://github.com/harisharandangi/textocad-freecad/issues</url>
+  <url type="website">https://textocad.com</url>
+  <icon>textocad_bridge/resources/textocad.png</icon>
+  <freecadmin>1.0.0</freecadmin>
+  <pythonmin>3.11</pythonmin>
+  <content>
+    <workbench>
+      <name>TextoCAD Bridge</name>
+      <classname>TextoCADWorkbench</classname>
+      <subdirectory>./</subdirectory>
+      <icon>textocad_bridge/resources/textocad.png</icon>
+      <tag>textocad</tag>
+      <tag>interoperability</tag>
+      <tag>step</tag>
+    </workbench>
+  </content>
+</package>
