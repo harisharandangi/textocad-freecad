@@ -27,6 +27,7 @@ import FreeCAD as App  # type: ignore[import-not-found]
 
 from . import assembly, pages
 from .drawing import check_drawing, create_drawing, export_page
+from .solids import as_shown, export_objects, in_place, placed_shape, solid_objects
 from .wire import BridgeFailure
 from .writer import create_part
 
@@ -774,20 +775,7 @@ class FreeCADHost:
     # ---------------------------------------------------------------------------------
 
     def _solid_holders(self, doc: Any) -> list[Any]:
-        holders = []
-        for obj in doc.Objects:
-            type_id = str(obj.TypeId)
-            if type_id == "PartDesign::Body" or (
-                obj.isDerivedFrom("Part::Feature")
-                and not type_id.startswith("PartDesign::")
-                and not type_id.startswith("Sketcher::")
-                # A TechDraw view of an object does not make it part of another.
-                and not [o for o in obj.InList if not str(o.TypeId).startswith("TechDraw::")]
-            ):
-                holders.append(obj)
-        return [
-            obj for obj in holders if hasattr(obj, "Shape") and not obj.Shape.isNull() and obj.Shape.Solids
-        ]
+        return solid_objects(doc)
 
     @staticmethod
     def _centroid(shape: Any) -> list[float] | None:
@@ -802,7 +790,7 @@ class FreeCADHost:
         problems = self._problems(doc)
         solids = []
         for obj in self._solid_holders(doc):
-            shape = obj.Shape
+            shape = placed_shape(obj)
             valid = bool(shape.isValid())
             if not valid:
                 problems.append(
@@ -840,11 +828,12 @@ class FreeCADHost:
                 import Import  # type: ignore[import-not-found]
 
                 # An assembly goes with its product structure (each part once, placed by its occurrences).
-                holders = assembly.export_roots(doc) or self._solid_holders(doc)
+                holders = assembly.export_roots(doc) or export_objects(doc)
                 if not holders:
                     raise BridgeFailure("VALIDATION_FAILED", f"{doc.Label} has no solid to export")
                 path = folder / f"{doc.Name}.step"
-                Import.export(holders, str(path))
+                with as_shown(holders):
+                    Import.export(in_place(holders), str(path))
                 media = "model/step"
             elif fmt == "native":
                 path = folder / f"{doc.Name}.FCStd"

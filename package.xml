@@ -2,7 +2,7 @@
 <package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
   <name>TextoCAD Bridge</name>
   <description>Connects FreeCAD on Windows to the TextoCAD desktop app over a private pipe on this computer: read parameters and features, apply changes reviewed in TextoCAD as FreeCAD transactions, write parts and drawings, export STEP. Needs TextoCAD.</description>
-  <version>0.2.0</version>
+  <version>0.2.1</version>
   <date>2026-12-24</date>
   <maintainer email="opensource@textocad.com">GadiDokan Private Limited</maintainer>
   <license file="LICENSE">LGPL-2.1-or-later</license>

@@ -9,4 +9,4 @@ proposals
 that run here inside FreeCAD transactions.
 """
 
-ADAPTER_VERSION = "0.2.0"
+ADAPTER_VERSION = "0.2.1"
